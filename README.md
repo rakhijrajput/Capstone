@@ -1,4 +1,4 @@
-# NetPulse
+# Capstone
 
 A small FastAPI modular monolith for registering devices, updating their status, and recording an alert on an online-to-offline transition. Data is held in memory and resets when the process restarts; this is an architecture exercise, not a production monitoring platform.
 
@@ -22,7 +22,7 @@ Open `http://127.0.0.1:8000/docs` for the six endpoints. To verify the alert beh
 - The repository owns the in-memory dictionaries and lists and returns copies of stored models.
 - The event function creates and saves an offline alert through the repository interface.
 
-The service depends on a repository abstraction rather than storage details. A later database-backed repository can implement the same methods and be injected into the service without changing its business rules. NetPulse remains one deployable modular monolith: its layers are separated in code but run together as one FastAPI application.
+The service depends on a repository abstraction rather than storage details. A later database-backed repository can implement the same methods and be injected into the service without changing its business rules. Capstone remains one deployable modular monolith: its layers are separated in code but run together as one FastAPI application.
 
 FastAPI generates `/openapi.json` from route declarations, response models, and Pydantic field schemas; Swagger UI at `/docs` renders that OpenAPI document.
 
