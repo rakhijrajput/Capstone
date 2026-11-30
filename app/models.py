@@ -4,16 +4,31 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+
 DeviceType = Literal["router", "switch", "server"]
 DeviceStatus = Literal["online", "offline"]
 
 
 class DeviceCreate(BaseModel):
-    device_id: str = Field(examples=["RTR-101"])
-    name: str = Field(examples=["Branch Router"])
-    device_type: DeviceType = Field(examples=["router"])
-    ip_address: IPv4Address = Field(examples=["192.168.10.1"])
-    status: DeviceStatus = Field(default="online", examples=["online"])
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "device_id": "RTR-101",
+                    "name": "Branch Router",
+                    "device_type": "router",
+                    "ip_address": "192.168.10.1",
+                    "status": "online",
+                }
+            ]
+        }
+    )
+
+    device_id: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+    device_type: DeviceType
+    ip_address: IPv4Address
+    status: DeviceStatus = "online"
 
 
 class DeviceResponse(BaseModel):
@@ -25,7 +40,9 @@ class DeviceResponse(BaseModel):
 
 
 class StatusUpdate(BaseModel):
-    model_config = ConfigDict(json_schema_extra={"examples": [{"status": "offline"}]})
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"status": "offline"}]}
+    )
 
     status: DeviceStatus
 
