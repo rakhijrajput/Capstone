@@ -19,6 +19,7 @@ class DeviceCreate(BaseModel):
                     "device_type": "router",
                     "ip_address": "192.168.10.1",
                     "status": "online",
+                    "location": "Building A, Floor 2",
                 }
             ]
         }
@@ -29,6 +30,7 @@ class DeviceCreate(BaseModel):
     device_type: DeviceType
     ip_address: IPv4Address
     status: DeviceStatus = "online"
+    location: str | None = None
 
 
 class DeviceResponse(BaseModel):
@@ -37,6 +39,7 @@ class DeviceResponse(BaseModel):
     device_type: DeviceType
     ip_address: IPv4Address
     status: DeviceStatus
+    location: str | None = None
 
 
 class StatusUpdate(BaseModel):

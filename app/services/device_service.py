@@ -1,16 +1,9 @@
 from __future__ import annotations
 
 from app.events import create_offline_alert
+from app.exceptions import DeviceAlreadyExistsError, DeviceNotFoundError
 from app.models import AlertResponse, DeviceCreate, DeviceResponse, DeviceStatus
 from app.repositories.device_repository_interface import DeviceRepository
-
-
-class DeviceAlreadyExistsError(Exception):
-    pass
-
-
-class DeviceNotFoundError(Exception):
-    pass
 
 
 class DeviceService:

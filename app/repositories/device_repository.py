@@ -18,6 +18,7 @@ class InMemoryDeviceRepository:
             device_type=device.device_type,
             ip_address=device.ip_address,
             status=device.status,
+            location=device.location,
         )
         self._devices[stored_device.device_id] = stored_device
         return stored_device.model_copy(deep=True)
