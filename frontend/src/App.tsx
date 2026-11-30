@@ -1,121 +1,124 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
+import { API_BASE_URL, apiGet } from './api/client'
 import './App.css'
 
+type HealthResponse = {
+  status: string
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [connection, setConnection] = useState<
+    'checking' | 'online' | 'offline'
+  >('checking')
+  const [detail, setDetail] = useState('Contacting the FastAPI service.')
+  const [lastChecked, setLastChecked] = useState<string | null>(null)
+  const [checkNumber, setCheckNumber] = useState(0)
+
+  useEffect(() => {
+    let isCurrent = true
+
+    apiGet<HealthResponse>('/health')
+      .then(({ status }) => {
+        if (!isCurrent) return
+        if (status === 'ok') {
+          setConnection('online')
+          setDetail('The API returned a healthy response.')
+        } else {
+          setConnection('offline')
+          setDetail(`Unexpected health status: ${status}`)
+        }
+      })
+      .catch((error: unknown) => {
+        if (!isCurrent) return
+        setConnection('offline')
+        setDetail(
+          error instanceof Error ? error.message : 'The API could not be reached.',
+        )
+      })
+      .finally(() => {
+        if (isCurrent) setLastChecked(new Date().toLocaleTimeString())
+      })
+
+    return () => {
+      isCurrent = false
+    }
+  }, [checkNumber])
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+    <main className="app-shell">
+      <header className="topbar">
+        <a className="wordmark" href="/" aria-label="NetPulse home">
+          NetPulse<span> / API</span>
+        </a>
+        <p className="topbar-note">LOCAL SERVICE MONITOR</p>
+      </header>
+
+      <section className="overview" aria-labelledby="page-title">
+        <div className="intro">
+          <p className="eyebrow">
+            SYSTEM CHECK <span>01</span>
+          </p>
+          <h1 id="page-title">
+            Backend
+            <br />
+            <em>connection</em>
+          </h1>
+          <p className="intro-copy">
+            A live health check against the NetPulse FastAPI service.
           </p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+
+        <section
+          className={`status-panel ${connection}`}
+          aria-label="Backend connection status"
+          aria-live="polite"
         >
-          Count is {count}
-        </button>
+          <p className="panel-label">SERVICE STATUS</p>
+          <div className="status-readout">
+            <span className="status-mark" aria-hidden="true" />
+            <h2>
+              {connection === 'checking'
+                ? 'Checking'
+                : connection === 'online'
+                  ? 'Connected'
+                  : 'Unavailable'}
+            </h2>
+          </div>
+          <p className="status-detail">{detail}</p>
+
+          <dl className="service-details">
+            <div>
+              <dt>HEALTH ENDPOINT</dt>
+              <dd>
+                <code>{API_BASE_URL}/health</code>
+              </dd>
+            </div>
+            <div>
+              <dt>LAST CHECKED</dt>
+              <dd>{lastChecked ?? 'Waiting for response'}</dd>
+            </div>
+          </dl>
+
+          <button
+            className="check-button"
+            type="button"
+            disabled={connection === 'checking'}
+            onClick={() => {
+              setConnection('checking')
+              setDetail('Contacting the FastAPI service.')
+              setCheckNumber((previous) => previous + 1)
+            }}
+          >
+            Check again
+          </button>
+        </section>
       </section>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <footer className="footer">
+        <span>NETPULSE / DEVELOPMENT</span>
+        <span>FASTAPI / REACT</span>
+      </footer>
+    </main>
   )
 }
 

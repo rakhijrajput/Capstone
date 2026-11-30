@@ -66,6 +66,33 @@ body {
   margin: 0;
 }
 
+:root {
+  --canvas: #f3f5ef;
+  --panel: #fbfcf9;
+  --ink: #1d2924;
+  --muted: #68756e;
+  --line: #d3dbd4;
+  --green: #17684f;
+  --green-dark: #10513d;
+  --amber: #bd781b;
+  --red: #b54639;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --heading: Georgia, 'Times New Roman', serif;
+
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: 'Avenir Next', 'Segoe UI', sans-serif;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--canvas);
+}
+
 h1,
 h2 {
   font-family: var(--heading);
