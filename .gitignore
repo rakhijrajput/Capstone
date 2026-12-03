@@ -2,3 +2,5 @@
 .venv/
 __pycache__/
 .pytest_cache/
+netpulse_lab.db
+test_netpulse.db
